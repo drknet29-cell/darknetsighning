@@ -84,7 +84,7 @@ jobs:
               'takePersistableUriPermission' 'resolveContentProvider'; do
               echo
               echo "### Pattern: $pattern"
-              count=$(grep -R -F -c -- "$pattern" "$ROOT" | awk -F: '{s+=$NF} END {print s+0}')
+              count=$({ grep -R -F -c -- "$pattern" "$ROOT" || true; } | awk -F: '{s+=$NF} END {print s+0}')
               echo "- Matching lines: $count"
               if [ "$count" -gt 0 ]; then grep -R -n -F -- "$pattern" "$ROOT" || true; fi
             done
