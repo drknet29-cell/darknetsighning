@@ -75,12 +75,12 @@ jobs:
             echo
             for class in \
               'org/efootballrevival/runtimeprobe/GatewayBootActivity.smali' \
-              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda0.smali' \
-              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda1.smali' \
-              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda2.smali' \
-              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda3.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda0.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda1.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda2.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3.smali' \
               'org/efootballrevival/runtimeprobe/EmbeddedGatewayService.smali' \
-              'org/efootballrevival/runtimeprobe/EmbeddedGatewayService$ExternalSyntheticLambda0.smali' \
+              'org/efootballrevival/runtimeprobe/EmbeddedGatewayService$$ExternalSyntheticLambda0.smali' \
               'org/efootballrevival/runtimeprobe/ResourceDocumentsProvider.smali' \
               'org/efootballrevival/bootstrap/EfootxiUpdateProvider.smali'; do
               echo
