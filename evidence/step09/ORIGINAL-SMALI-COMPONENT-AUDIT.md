@@ -175,17 +175,171 @@
 .end method
 ```
 
-## org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda0.smali
-- NOT FOUND in original DEX
+## org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda0.smali
 
-## org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda1.smali
-- NOT FOUND in original DEX
+**DEX file:** classes7/org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda0.smali
+```smali
+.class public final synthetic Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda0;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
 
-## org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda2.smali
-- NOT FOUND in original DEX
+# interfaces
+.implements Landroid/content/DialogInterface$OnClickListener;
 
-## org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda3.smali
-- NOT FOUND in original DEX
+
+# instance fields
+.field public final synthetic f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;)V
+    .registers 2
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda0;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onClick(Landroid/content/DialogInterface;I)V
+    .registers 4
+
+    iget-object v0, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda0;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    invoke-virtual {v0, p1, p2}, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;->lambda$onCreate$1$org-efootballrevival-runtimeprobe-GatewayBootActivity(Landroid/content/DialogInterface;I)V
+
+    return-void
+.end method
+```
+
+## org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda1.smali
+
+**DEX file:** classes7/org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda1.smali
+```smali
+.class public final synthetic Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda1;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;)V
+    .registers 2
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda1;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .registers 2
+
+    iget-object v0, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda1;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    invoke-virtual {v0}, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;->lambda$onCreate$3$org-efootballrevival-runtimeprobe-GatewayBootActivity()V
+
+    return-void
+.end method
+```
+
+## org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda2.smali
+
+**DEX file:** classes7/org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda2.smali
+```smali
+.class public final synthetic Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda2;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;)V
+    .registers 2
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda2;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .registers 2
+
+    iget-object v0, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda2;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    invoke-virtual {v0}, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;->lambda$onCreate$0$org-efootballrevival-runtimeprobe-GatewayBootActivity()V
+
+    return-void
+.end method
+```
+
+## org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3.smali
+
+**DEX file:** classes7/org/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3.smali
+```smali
+.class public final synthetic Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+.field public final synthetic f$1:Ljava/lang/Throwable;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;Ljava/lang/Throwable;)V
+    .registers 3
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    iput-object p2, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3;->f$1:Ljava/lang/Throwable;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .registers 3
+
+    iget-object v0, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3;->f$0:Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;
+
+    iget-object v1, p0, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity$$ExternalSyntheticLambda3;->f$1:Ljava/lang/Throwable;
+
+    invoke-virtual {v0, v1}, Lorg/efootballrevival/runtimeprobe/GatewayBootActivity;->lambda$onCreate$2$org-efootballrevival-runtimeprobe-GatewayBootActivity(Ljava/lang/Throwable;)V
+
+    return-void
+.end method
+```
 
 ## org/efootballrevival/runtimeprobe/EmbeddedGatewayService.smali
 
@@ -275,8 +429,45 @@
 .end method
 ```
 
-## org/efootballrevival/runtimeprobe/EmbeddedGatewayService$ExternalSyntheticLambda0.smali
-- NOT FOUND in original DEX
+## org/efootballrevival/runtimeprobe/EmbeddedGatewayService$$ExternalSyntheticLambda0.smali
+
+**DEX file:** classes7/org/efootballrevival/runtimeprobe/EmbeddedGatewayService$$ExternalSyntheticLambda0.smali
+```smali
+.class public final synthetic Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService$$ExternalSyntheticLambda0;
+.super Ljava/lang/Object;
+.source "D8$$SyntheticClass"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic f$0:Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService;)V
+    .registers 2
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService$$ExternalSyntheticLambda0;->f$0:Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .registers 2
+
+    iget-object v0, p0, Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService$$ExternalSyntheticLambda0;->f$0:Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService;
+
+    invoke-virtual {v0}, Lorg/efootballrevival/runtimeprobe/EmbeddedGatewayService;->lambda$onCreate$0$org-efootballrevival-runtimeprobe-EmbeddedGatewayService()V
+
+    return-void
+.end method
+```
 
 ## org/efootballrevival/runtimeprobe/ResourceDocumentsProvider.smali
 
