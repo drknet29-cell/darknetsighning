@@ -10,21 +10,22 @@
 - Report: [ORIGINAL-SMALI-COMPONENT-AUDIT.md](evidence/step09/ORIGINAL-SMALI-COMPONENT-AUDIT.md).
 
 ## Step 10 — Dependency inventory and provider authority review
-- Status: initial inventory and authority mapping completed; implementation-body tracing remains open.
-- The original class inventory confirms these dependencies exist in the immutable original APK:
-  - `GatewayBootLifecycle`, `GatewayGuard`, `ResourceBootstrap` and its inner/lambda classes, and `GameProjectFiles` (classes8).
-  - `EmbeddedGateway` and its generated lambda classes (classes7).
-- Therefore, the Phase 6 missing-component result is a namespace/manifest-to-DEX mismatch in the rebranded APK, not proof that the original application lacks these implementations.
-- `GatewayBootActivity` calls `ResourceBootstrap.intercept`, then starts a background bootstrap sequence: `GatewayGuard.prepare`, `start`, `health`, and `GameProjectFiles.prepare`; failures are routed to `GatewayGuard.showFailure`.
-- `EmbeddedGatewayService` delegates to `EmbeddedGateway.ensureStarted`.
-- Original update-provider `attachInfo` checks that the provider is not exported, has URI grants enabled, and that its authority equals the installed package name plus `.efootxi.update`. For package `jp.darknet.efootball`, that contract implies `jp.darknet.efootball.efootxi.update`.
-- The original documents-provider authority is package-derived with the `.documents` suffix. Its manifest flags and exact attachInfo predicate still require a line-by-line reconciliation before changing the manifest.
-- The source repository's `android-integration/src/org/darknet` paths noted in earlier investigation could not be fetched at the expected paths/refs; do not treat those source files as verified evidence.
+- Status: dependency call-chain and provider validation predicates traced; full dependency-body expansion and all external URI callers remain open.
+- Original dependency classes confirmed in the immutable APK:
+  - `GatewayBootLifecycle`, `GatewayGuard`, `ResourceBootstrap` and nested/lambda classes, and `GameProjectFiles` (classes8).
+  - `EmbeddedGateway` and generated lambda classes (classes7).
+- `GatewayBootActivity.onCreate` calls `ResourceBootstrap.intercept(Activity)`; a true result exits the activity path. Its background runnable calls `GatewayGuard.prepare(Context)`, `start(Context)`, `health()`, and `GameProjectFiles.prepare(Context)`; exceptions are routed to `GatewayGuard.showFailure(Activity, Throwable)`.
+- `EmbeddedGatewayService` invokes `EmbeddedGateway.ensureStarted(Context)` from its background runnable.
+- `ResourceDocumentsProvider` extends Android `DocumentsProvider`; it implements `onCreate`, `queryRoots`, `queryChildDocuments`, `queryDocument`, and document file operations. Its `notifyChildren` method dynamically builds the authority as `getPackageName() + ".documents"` before calling `DocumentsContract.buildChildDocumentsUri`. No provider-specific `attachInfo` override appears in the extracted class.
+- Step 08 original-manifest inventory records this documents provider as exported, protected by `android.permission.MANAGE_DOCUMENTS`, and URI-grant-enabled. The class body does not establish a contradictory custom attachInfo predicate; final manifest/provider contract still needs Android manifest and caller reconciliation.
+- `EfootxiUpdateProvider.validateUri` requires scheme `content`, authority `getPackageName() + ".efootxi.update"`, encoded path exactly `/update.apk`, and no query or fragment.
+- Its `attachInfo` requires `exported == false`, `grantUriPermissions == true`, and authority exactly `getPackageName() + ".efootxi.update"`; otherwise it throws `SecurityException`. For package `jp.darknet.efootball`, expected authority is `jp.darknet.efootball.efootxi.update`.
+- The source repository's previously noted `android-integration/src/org/darknet` paths could not be fetched at the expected paths/refs and remain unverified.
 
 ### Remaining Step 10 work
-1. Extend the extraction report to include full bodies of the five dependency classes and nested classes.
-2. Trace all provider authority strings, URI builders, callers, exported/grant flags, and manifest declarations.
-3. Produce a repair matrix only after those checks.
+1. Extract and trace complete method bodies for the five dependency classes and nested classes.
+2. Find every update/document provider URI builder and consumer across the DEX set; reconcile with manifest authorities and flags.
+3. Produce the class/manifest repair matrix only after those checks.
 
 ### Safety
 Evidence-only. No APK, DEX, Smali source, or manifest changes; no signing or installation. Phase 6 blockers remain unresolved.
