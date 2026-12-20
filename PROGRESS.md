@@ -22,6 +22,9 @@
 - Its `attachInfo` requires `exported == false`, `grantUriPermissions == true`, and authority exactly `getPackageName() + ".efootxi.update"`; otherwise it throws `SecurityException`. For package `jp.darknet.efootball`, expected authority is `jp.darknet.efootball.efootxi.update`.
 - The source repository's previously noted `android-integration/src/org/darknet` paths could not be fetched at the expected paths/refs and remain unverified.
 
+- URI-call-site scan of the extracted Step 09 report found two `DocumentsContract.buildChildDocumentsUri` calls, both inside `ResourceDocumentsProvider.notifyChildren`; this is the provider's own change-notification path, not an external caller. The method constructs the authority dynamically from `getPackageName() + ".documents"` and calls `ContentResolver.notifyChange`.
+- The extracted report contains no `buildDocumentUri`, `buildRootsUri`, or external update-provider URI builder occurrence. This is a bounded report finding only, not proof that no such caller exists elsewhere in the full DEX set; the DEX-wide caller scan remains required.
+
 ### Remaining Step 10 work
 1. Extract and trace complete method bodies for the five dependency classes and nested classes.
 2. Find every update/document provider URI builder and consumer across the DEX set; reconcile with manifest authorities and flags.
