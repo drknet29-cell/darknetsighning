@@ -1,0 +1,139 @@
+name: Step 10 DEX-wide URI scan and dependency extraction
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: step10-dex-uri-dependency-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout runner
+        uses: actions/checkout@v4
+        with:
+          path: runner
+      - name: Checkout source verification branch
+        uses: actions/checkout@v4
+        with:
+          repository: johntezali56/-Darknet-Football
+          ref: verification
+          token: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+          path: source
+      - name: Download and verify immutable original APK
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p input/original output/step10
+          gh release download efootxi-reference-v2.1 --repo johntezali56/-Darknet-Football --pattern "efootxi-2.1.apk" --dir input/original
+          echo "237dcd34ededfcd1da4bf852ff5de41a238e595fdfe99f12b238b5260af178b8  input/original/efootxi-2.1.apk" | sha256sum -c -
+      - name: Prepare pinned Smali tools
+        working-directory: source
+        env:
+          AUDIT_TOOLS_DIR: ${{ github.workspace }}/source/.cache/efootxi-audit-tools
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-darknet-audit-tools.sh
+          test -s .cache/efootxi-audit-tools/baksmali-3.0.10-fat-release.jar
+      - name: Extract all DEX and dependency class bodies
+        working-directory: source
+        run: |
+          set -euo pipefail
+          APK="input/original/efootxi-2.1.apk"
+          JAR=".cache/efootxi-audit-tools/baksmali-3.0.10-fat-release.jar"
+          ROOT="output/step10/original-smali"
+          DEXROOT="output/step10/dex"
+          REPORT="output/step10/STEP-10-DEX-WIDE-URI-AND-DEPENDENCY-AUDIT.md"
+          mkdir -p "$ROOT" "$DEXROOT"
+          while IFS= read -r name; do
+            unzip -p "$APK" "$name" > "$DEXROOT/$name"
+            out="$ROOT/${name%.dex}"
+            mkdir -p "$out"
+            java -jar "$JAR" disassemble "$DEXROOT/$name" --output "$out" --jobs 2
+            test -n "$(find "$out" -type f -name '*.smali' -print -quit)"
+          done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$' | sort -V)
+          {
+            echo "# Step 10 — DEX-wide URI caller scan and dependency implementation extraction"
+            echo
+            echo "- Original APK SHA-256: $(sha256sum "$APK" | awk '{print $1}')"
+            echo "- Source release: efootxi-reference-v2.1"
+            echo "- Disassembler: pinned baksmali 3.0.10"
+            echo "- DEX files extracted: $(find "$DEXROOT" -maxdepth 1 -type f -name '*.dex' | wc -l)"
+            echo
+            echo "## A. DEX-wide URI/provider/API call-site scan"
+            for pattern in \
+              'DocumentsContract' 'ContentResolver;->' 'ContentProviderClient;->' \
+              'Uri;->parse' 'Uri$Builder' 'withAppendedPath' \
+              'buildChildDocumentsUri' 'buildDocumentUri' 'buildRootsUri' \
+              'buildTreeDocumentUri' '.documents' '.efootxi.update' 'content://' \
+              'openFile' 'queryRoots' 'queryChildDocuments' 'queryDocument' \
+              'getType' 'attachInfo' 'notifyChange' 'grantUriPermission' \
+              'takePersistableUriPermission' 'resolveContentProvider'; do
+              echo
+              echo "### Pattern: $pattern"
+              count=$(grep -R -F -c -- "$pattern" "$ROOT" | awk -F: '{s+=$NF} END {print s+0}')
+              echo "- Matching lines: $count"
+              if [ "$count" -gt 0 ]; then grep -R -n -F -- "$pattern" "$ROOT" || true; fi
+            done
+            echo
+            echo "## B. Complete dependency class and nested-class bodies"
+            for base in \
+              'org/efootballrevival/bootstrap/GatewayBootLifecycle' \
+              'org/efootballrevival/bootstrap/GatewayGuard' \
+              'org/efootballrevival/bootstrap/ResourceBootstrap' \
+              'org/efootballrevival/bootstrap/GameProjectFiles' \
+              'org/efootballrevival/runtimeprobe/EmbeddedGateway'; do
+              echo
+              echo "### Class family: $base"
+              found=0
+              while IFS= read -r file; do
+                found=1
+                echo
+                echo "**DEX file:** ${file#"$ROOT"/}"
+                echo "--- BEGIN SMALI ---"
+                cat "$file"
+                echo "--- END SMALI ---"
+              done < <(find "$ROOT" -type f -name '*.smali' -path "*/$base*.smali" -print | sort)
+              if [ "$found" -eq 0 ]; then echo "- NOT FOUND in original DEX"; fi
+            done
+            echo
+            echo "## C. Provider implementation bodies"
+            for class in \
+              'org/efootballrevival/runtimeprobe/ResourceDocumentsProvider.smali' \
+              'org/efootballrevival/bootstrap/EfootxiUpdateProvider.smali'; do
+              echo
+              echo "### $class"
+              while IFS= read -r file; do
+                echo "**DEX file:** ${file#"$ROOT"/}"
+                echo "--- BEGIN SMALI ---"
+                cat "$file"
+                echo "--- END SMALI ---"
+              done < <(find "$ROOT" -type f -path "*/$class" -print | sort)
+            done
+          } > "$REPORT"
+          test -s "$REPORT"
+          echo "Report bytes: $(wc -c < "$REPORT")"
+          echo "DEX count: $(find "$DEXROOT" -maxdepth 1 -type f -name '*.dex' | wc -l)"
+      - name: Copy evidence report to runner
+        run: |
+          set -euo pipefail
+          mkdir -p runner/evidence/step10
+          cp source/output/step10/STEP-10-DEX-WIDE-URI-AND-DEPENDENCY-AUDIT.md runner/evidence/step10/
+      - name: Commit audit evidence
+        working-directory: runner
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/step10/STEP-10-DEX-WIDE-URI-AND-DEPENDENCY-AUDIT.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record Step 10 DEX-wide URI and dependency audit"
+          git push origin HEAD:main
