@@ -2,6 +2,11 @@ name: Step 10 DEX-wide URI scan and dependency extraction
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/step10-dex-uri-dependency-audit.yml
 
 permissions:
   contents: write
