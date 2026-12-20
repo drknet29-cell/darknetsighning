@@ -1,0 +1,133 @@
+name: Step 09 Original Smali Audit (Secondary Runner)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: step09-original-smali-audit-runner
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout runner repository
+        uses: actions/checkout@v4
+        with:
+          path: runner
+
+      - name: Checkout DARKNET source verification branch
+        uses: actions/checkout@v4
+        with:
+          repository: johntezali56/-Darknet-Football
+          ref: verification
+          token: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+          path: source
+
+      - name: Download and verify immutable original APK
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p input/original output/step09
+          gh release download efootxi-reference-v2.1 --repo johntezali56/-Darknet-Football --pattern "efootxi-2.1.apk" --dir input/original
+          echo "237dcd34ededfcd1da4bf852ff5de41a238e595fdfe99f12b238b5260af178b8  input/original/efootxi-2.1.apk" | sha256sum -c -
+
+      - name: Prepare pinned Smali tools
+        working-directory: source
+        env:
+          AUDIT_TOOLS_DIR: ${{ github.workspace }}/source/.cache/efootxi-audit-tools
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-darknet-audit-tools.sh
+          test -s .cache/efootxi-audit-tools/baksmali-3.0.10-fat-release.jar
+
+      - name: Extract DEX entries and disassemble
+        working-directory: source
+        run: |
+          set -euo pipefail
+          APK="input/original/efootxi-2.1.apk"
+          JAR=".cache/efootxi-audit-tools/baksmali-3.0.10-fat-release.jar"
+          ROOT="output/step09/original-smali"
+          DEXROOT="output/step09/dex"
+          mkdir -p "$ROOT" "$DEXROOT"
+          while IFS= read -r name; do
+            unzip -p "$APK" "$name" > "$DEXROOT/$name"
+            out="$ROOT/${name%.dex}"
+            mkdir -p "$out"
+            java -jar "$JAR" disassemble "$DEXROOT/$name" --output "$out" --jobs 2
+            test -n "$(find "$out" -type f -name '*.smali' -print -quit)"
+          done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$' | sort -V)
+
+          REPORT="output/step09/ORIGINAL-SMALI-COMPONENT-AUDIT.md"
+          {
+            echo "# Step 09 — Original Smali component implementation audit"
+            echo
+            echo "- Original APK SHA-256: $(sha256sum "$APK" | awk '{print $1}')"
+            echo "- Source release: efootxi-reference-v2.1"
+            echo "- Disassembler: pinned baksmali 3.0.10"
+            echo "- Scope: four Android components, five generated lambda classes, and DEX-wide references"
+            echo
+            for class in \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda0.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda1.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda2.smali' \
+              'org/efootballrevival/runtimeprobe/GatewayBootActivity$ExternalSyntheticLambda3.smali' \
+              'org/efootballrevival/runtimeprobe/EmbeddedGatewayService.smali' \
+              'org/efootballrevival/runtimeprobe/EmbeddedGatewayService$ExternalSyntheticLambda0.smali' \
+              'org/efootballrevival/runtimeprobe/ResourceDocumentsProvider.smali' \
+              'org/efootballrevival/bootstrap/EfootxiUpdateProvider.smali'; do
+              echo
+              echo "## $class"
+              found=0
+              while IFS= read -r file; do
+                found=1
+                echo
+                echo "**DEX file:** ${file#"$ROOT"/}"
+                echo '```smali'
+                cat "$file"
+                echo '```'
+              done < <(find "$ROOT" -type f -path "*/$class" -print | sort)
+              if [ "$found" -eq 0 ]; then echo "- NOT FOUND in original DEX"; fi
+            done
+            echo
+            echo "## DEX-wide cross-reference scan"
+            for pattern in \
+              'GatewayBootActivity' 'EmbeddedGatewayService' 'ResourceDocumentsProvider' \
+              'EfootxiUpdateProvider' 'com.efootxi.game.documents' \
+              'com.efootxi.game.efootxi.update' 'content://com.efootxi.game'; do
+              echo
+              echo "### $pattern"
+              grep -R -n -F -- "$pattern" "$ROOT" || true
+            done
+          } > "$REPORT"
+          test -s "$REPORT"
+          echo "Extracted report bytes: $(wc -c < "$REPORT")"
+          echo "Class definition summary:"
+          grep -R -E '^\.class ' "$ROOT" | grep -E 'GatewayBootActivity|EmbeddedGatewayService|ResourceDocumentsProvider|EfootxiUpdateProvider' || true
+
+      - name: Copy audit report into runner workspace
+        run: |
+          set -euo pipefail
+          mkdir -p runner/evidence/step09
+          cp source/output/step09/ORIGINAL-SMALI-COMPONENT-AUDIT.md runner/evidence/step09/
+
+      - name: Commit evidence report to runner repository
+        working-directory: runner
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/step09/ORIGINAL-SMALI-COMPONENT-AUDIT.md
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+            exit 0
+          fi
+          git commit -m "Record Step 09 original Smali audit evidence"
+          git push origin HEAD:main
